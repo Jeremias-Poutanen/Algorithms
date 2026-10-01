@@ -13,6 +13,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Fibonacci", "Fibonacci\Fibo
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Ackerman", "Ackerman\Ackerman.vcxproj", "{24FDCA50-EA4D-49C4-B2C9-E9CF4883C91E}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Swap", "Swap\Swap.vcxproj", "{98CC4ECB-23C9-444B-9E42-9212546EE20B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -61,6 +63,14 @@ Global
 		{24FDCA50-EA4D-49C4-B2C9-E9CF4883C91E}.Release|x64.Build.0 = Release|x64
 		{24FDCA50-EA4D-49C4-B2C9-E9CF4883C91E}.Release|x86.ActiveCfg = Release|Win32
 		{24FDCA50-EA4D-49C4-B2C9-E9CF4883C91E}.Release|x86.Build.0 = Release|Win32
+		{98CC4ECB-23C9-444B-9E42-9212546EE20B}.Debug|x64.ActiveCfg = Debug|x64
+		{98CC4ECB-23C9-444B-9E42-9212546EE20B}.Debug|x64.Build.0 = Debug|x64
+		{98CC4ECB-23C9-444B-9E42-9212546EE20B}.Debug|x86.ActiveCfg = Debug|Win32
+		{98CC4ECB-23C9-444B-9E42-9212546EE20B}.Debug|x86.Build.0 = Debug|Win32
+		{98CC4ECB-23C9-444B-9E42-9212546EE20B}.Release|x64.ActiveCfg = Release|x64
+		{98CC4ECB-23C9-444B-9E42-9212546EE20B}.Release|x64.Build.0 = Release|x64
+		{98CC4ECB-23C9-444B-9E42-9212546EE20B}.Release|x86.ActiveCfg = Release|Win32
+		{98CC4ECB-23C9-444B-9E42-9212546EE20B}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
