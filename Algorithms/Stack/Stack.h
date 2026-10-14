@@ -19,7 +19,7 @@ public:
 	// Calling Pop() for an empty stack is NOT recommended!
 	T Pop()
 	{
-		if (IsEmpty()) return static_cast<T>(-1);	// If the stack is empty, just return -1
+		if (IsEmpty()) return T();	// If the stack is empty, just return -1
 
 		Node<T>* pToBeDeleted = pTop;
 
@@ -34,7 +34,7 @@ public:
 
 	T Top()
 	{
-		if (IsEmpty()) return static_cast<T>(-1);	// If the stack is empty, just return -1
+		if (IsEmpty()) return T();	// If the stack is empty, just return -1
 
 		return pTop->data;
 	};
