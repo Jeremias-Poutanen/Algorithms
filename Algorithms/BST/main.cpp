@@ -15,5 +15,20 @@ int main()
 	bst.Insert(6);
 	bst.Insert(9);
 
+	std::cout << "Tree (root on the left, right subtree on top):" << std::endl;
+	bst.Print();
+	std::cout << std::endl;
+
+	std::cout << "Find(4): " << (bst.Find(4)) << std::endl;
+	std::cout << "Find(10): " << (bst.Find(10)) << std::endl;
+	std::cout << "Number of nodes: " << bst.CountNodes() << std::endl;
+	std::cout << "Number of leaves: " << bst.CountLeaves() << std::endl;
+
+	std::cout << "Delete(3): " << (bst.Delete(3)) << std::endl;
+	std::cout << "Delete(10): " << (bst.Delete(10)) << std::endl;
+
+	std::cout << std::endl << "Tree after deletes:" << std::endl;
+	bst.Print();
+
 	return EXIT_SUCCESS;
 }
