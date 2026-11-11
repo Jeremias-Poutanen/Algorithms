@@ -1,10 +1,9 @@
-#pragma once
 #include <iostream>
 #include "heap.h"
 
 void Heap::Insert(int key)
 {
-	if(Length() >= MAX_SIZE)
+	if(Length() >= capacity)
 	{
 		std::cerr << "ERROR: heap reached maximum size!" << std::endl;
 		return;
@@ -18,7 +17,7 @@ void Heap::Insert(int key)
 
 		return;
 	}
-	
+
 	// 1. Insert the key into first available slot
 	int index = Length() + 1;
 	heapArray[index] = key;
@@ -44,6 +43,55 @@ void Heap::Insert(int key)
 	}
 
 	return;
+}
+
+// Removes and returns the smallest key (the root)
+int Heap::DelMin()
+{
+	if(IsEmpty())
+	{
+		std::cerr << "ERROR: heap is empty!" << std::endl;
+		return -1;
+	}
+
+	// 1. The smallest key is always at the root
+	int minKey = heapArray[1];
+
+	// 2. Move the last element to the root and decrement length of the heap
+	heapArray[1] = heapArray[Length()];
+	heapArray[0]--;
+
+	// 3. While heaporder not guaranteed AND we still have children:
+	//	- find the smaller of the two children
+	//	- if it is smaller than the current element, swap places with it
+	int index = 1;
+	int child_index = index * 2;	// Left child
+
+	while(child_index <= Length())
+	{
+		// Pick the right child instead if it exists and is smaller
+		if(child_index + 1 <= Length() && heapArray[child_index + 1] < heapArray[child_index])
+		{
+			child_index++;
+		}
+
+		// Heap order is OK, we can stop
+		if(heapArray[index] <= heapArray[child_index])
+		{
+			break;
+		}
+
+		// SWAP:
+		int tmp = heapArray[child_index];
+		heapArray[child_index] = heapArray[index];
+		heapArray[index] = tmp;
+
+		// Update indicies:
+		index = child_index;
+		child_index = index * 2;
+	}
+
+	return minKey;
 }
 
 void Heap::Print()
