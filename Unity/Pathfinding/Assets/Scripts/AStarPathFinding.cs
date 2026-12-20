@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,14 +9,15 @@ public class AStarPathFinding : MonoBehaviour
 {
     [Header("Pathfinding")]
     // Map size
-    public int width = 20;
-    public int height = 20;
+    public int width = 25;
+    public int height = 25;
+    public float stepDelay = 0.25f;
+    public bool runAStar = false;
 
     // Start and end coords
     public Vector2Int startCoord;
     public Vector2Int endCoord;
 
-    public bool runAStar = false;
 
     [Header("Tile")]
     public GameObject tile;
@@ -26,6 +28,9 @@ public class AStarPathFinding : MonoBehaviour
     // GameObject grid
     private GameObject[,] tiles;
 
+    // Text components of each tile
+    private ASNodeTexts[,] tileTexts;
+
     // "Queue" of nodes
     private List<ASNode> queue = new();
 
@@ -33,6 +38,7 @@ public class AStarPathFinding : MonoBehaviour
     private List<ASNode> visited = new();
 
     private bool isCompleted = false;
+    private bool isRunning = false;
 
     void Awake()
     {
@@ -40,6 +46,8 @@ public class AStarPathFinding : MonoBehaviour
         mapGrid = new ASNode[width, height];
 
         tiles = new GameObject[width, height];
+
+        tileTexts = new ASNodeTexts[width, height];
 
         // Go through the whole grid
         for (int i = 0; i < width; i++)
@@ -61,21 +69,24 @@ public class AStarPathFinding : MonoBehaviour
                 // Store the position also in the tile
                 tiles[i, j].GetComponent<Coord>().Position.x = i;
                 tiles[i, j].GetComponent<Coord>().Position.y = j;
+
+                // Cache text component and update texts
+                tileTexts[i, j] = tiles[i, j].GetComponentInChildren<ASNodeTexts>();
+                SetCostTexts(mapGrid[i, j]);
             }
         }
 
         // Initialize start coord
-        SetCostText(startCoord.x, startCoord.y, 0);
+        tileTexts[startCoord.x, startCoord.y].UpdateTexts(0, mapGrid[startCoord.x, startCoord.y].hCost);
         SetColor(startCoord.x, startCoord.y, Color.green);
 
         // Initialize end coord
         SetColor(endCoord.x, endCoord.y, Color.red);
     }
 
-    private void SetCostText(int i, int j, int c)
+    private void SetCostTexts(ASNode node)
     {
-        //mapGrid[i, j].gCost = c;
-        tiles[i, j].GetComponentInChildren<TMP_Text>().text = c.ToString();
+        tileTexts[node.coord.x, node.coord.y].UpdateTexts(node.gCost, node.hCost);
     }
 
     private void SetColor(int i, int j, Color color)
@@ -91,7 +102,7 @@ public class AStarPathFinding : MonoBehaviour
         {
             // Get the previous node from path
             current = mapGrid[current.prevCoord.x, current.prevCoord.y];
-            SetColor(current.coord.x, current.coord.y, Color.yellow);
+            SetColor(current.coord.x, current.coord.y, Color.darkGreen);
         }
     }
 
@@ -143,20 +154,18 @@ public class AStarPathFinding : MonoBehaviour
                     if(totalCost < neighbour.gCost)
                     {
                         neighbour.gCost = totalCost;
-                        //SetCostText(i, j, totalCost);
-                        //neighbour.fCost = neighbour.gCost + neighbour.hCost;  // Update the total (estimated) f cost
                         neighbour.prevCoord = current.coord;
                     }
 
                     neighbour.fCost = neighbour.gCost + neighbour.hCost;  // Update the total (estimated) f cost
 
-                    SetCostText(neighbour.coord.x, neighbour.coord.y, neighbour.gCost);
+                    SetCostTexts(neighbour);
 
                     Debug.Log("gCost: " + neighbour.gCost + ", hCost: " + neighbour.hCost + " = " + neighbour.fCost);
 
                     if(neighbour.coord != startCoord && neighbour.coord != endCoord)
                     {
-                        SetColor(neighbour.coord.x, neighbour.coord.y, Color.aquamarine);
+                        SetColor(neighbour.coord.x, neighbour.coord.y, Color.yellow);
                     }
 
                     if(!visited.Contains(neighbour) && !queue.Contains(neighbour))
@@ -182,11 +191,6 @@ public class AStarPathFinding : MonoBehaviour
         n.fCost = n.gCost + n.hCost;
 
         queue.Add(n);
-    }
-
-    private void UpdateTiles()
-    {
-
     }
 
     void Update()
@@ -215,30 +219,44 @@ public class AStarPathFinding : MonoBehaviour
             }
         }
 
-        if(runAStar && !isCompleted)
+        if(runAStar && !isRunning && !isCompleted)
         {
-            if(visited.Count == 0)
+            StartCoroutine(RunAStar());
+        }
+    }
+
+    private IEnumerator RunAStar()
+    {
+        isRunning = true;
+        InitAStar();
+
+        ASNode endNode = mapGrid[endCoord.x, endCoord.y];
+
+        while(!visited.Contains(endNode))
+        {
+            // End cannot be reached
+            if(queue.Count == 0)
             {
-                InitAStar();
+                Debug.Log("No path found!!");
+                isCompleted = true;
+
+                yield break;
             }
 
-            if(!visited.Contains(mapGrid[endCoord.x, endCoord.y]))
-            {
-                StepAStar();
+            StepAStar();
 
-                foreach(ASNode n in visited)
+            foreach(ASNode n in visited)
+            {
+                if (n.coord != startCoord && n.coord != endCoord)
                 {
-                    if (n.coord != startCoord && n.coord != endCoord)
-                    {
-                        SetColor(n.coord.x, n.coord.y, Color.lightGreen);
-                    }
+                    SetColor(n.coord.x, n.coord.y, Color.lightGreen);
                 }
             }
-            else
-            {
-                isCompleted = true;
-                ColorShortestPath();
-            }
+
+            yield return new WaitForSeconds(stepDelay);
         }
+
+        ColorShortestPath();
+        isCompleted = true;
     }
 }

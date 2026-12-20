@@ -9,8 +9,8 @@ public class ASNode
     public int hCost;   // Heuristic cost
     public bool blocked;
 
-    public ASNode() 
-    { 
+    public ASNode()
+    {
         coord = new Vector2Int(-1, -1);
         fCost = -1;
         gCost = int.MaxValue;
